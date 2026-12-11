@@ -3,186 +3,149 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Mobile Web App & Theme Color -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#0284c7">
-  <title>Sistem Tempahan Makmal Komputer - Sekolah</title>
-  
+  <title>Sistem Tempahan Makmal Komputer - SK Taman Bukit Maluri</title>
+
   <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
-  
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            delima: {
-              50: '#f0f7ff',
-              100: '#e0effe',
-              500: '#0284c7',
-              600: '#0369a1',
-              700: '#075985',
-              800: '#0c4a6e',
-            }
-          }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
     }
   </script>
 
-  <!-- Chart.js for Reports & Analytics -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-  <!-- Custom Styles for Print & Scrollbar -->
   <style>
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    .slot-past { background-image: repeating-linear-gradient(45deg, #f8fafc 0, #f8fafc 6px, #f1f5f9 6px, #f1f5f9 12px); }
+    .print-only { display: none; }
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
-      #printArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-      }
-      .no-print {
-        display: none !important;
-      }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; border: none !important; box-shadow: none !important; }
+      .print-only { display: block; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
 
 <body class="h-full flex flex-col font-sans text-slate-800 antialiased selection:bg-sky-500 selection:text-white">
 
-  <div id="offlineBanner" class="hidden bg-amber-500 text-white text-xs font-semibold py-1 px-4 text-center">
+  <!-- Banner luar talian -->
+  <div id="offlineBanner" class="hidden bg-amber-500 text-white text-xs font-semibold py-1.5 px-4 text-center">
     <i data-lucide="wifi-off" class="inline w-3.5 h-3.5 mr-1"></i>
-    Sambungan internet terputus. Sistem beroperasi secara luar talian dan akan menyegerak semula apabila terhubung.
+    Sambungan internet terputus. Paparan menunjukkan data terakhir yang disimpan. Tempahan baharu boleh dibuat apabila talian pulih.
   </div>
 
   <header class="bg-white shadow-sm sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 gap-4">
-
-        <div class="flex items-center gap-3.5">
-          <div class="bg-white p-1 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="bg-white p-1 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center shrink-0">
             <img src="https://lh3.googleusercontent.com/d/19sMt_aOnM9FAUTpgTXhHCEtubvbUx2Wr" alt="Logo SK Taman Bukit Maluri" class="w-10 h-10 object-contain drop-shadow-sm">
           </div>
-
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="text-lg font-bold text-slate-900 leading-none" id="headerLabName">Makmal Komputer </h1>
-              <span id="roleBadge" class="bg-sky-100 text-sky-800 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">Akses Terbuka</span>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-none truncate">Makmal Komputer</h1>
+              <span id="roleBadge" class="bg-sky-100 text-sky-800 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">Akses Terbuka</span>
             </div>
-            <p class="text-xs text-sky-700 font-semibold mt-1 border-l-2 border-sky-300 pl-1.5" id="headerSchoolName">SK TAMAN BUKIT MALURI</p>
+            <p class="text-xs text-sky-700 font-semibold mt-1 border-l-2 border-sky-300 pl-1.5 truncate">SK TAMAN BUKIT MALURI</p>
           </div>
         </div>
 
-        <div class="hidden md:flex items-center space-x-6">
+        <div class="hidden md:flex items-center space-x-5">
           <div class="text-right">
-            <div id="digitalClock" class="text-base font-bold text-slate-800 tabular-nums">00:00:00 AM</div>
-            <div id="digitalDate" class="text-xs text-slate-500">Isnin, 1 Januari 2026</div>
+            <div id="digitalClock" class="text-base font-bold text-slate-800 tabular-nums">--:--:--</div>
+            <div id="digitalDate" class="text-xs text-slate-500">&nbsp;</div>
+            <button onclick="manualRefresh()" id="syncStatus" class="text-[10px] text-slate-400 hover:text-sky-600 font-medium" title="Klik untuk muat semula data">Memuatkan data...</button>
           </div>
-
           <div class="flex items-center space-x-2">
-            <button id="adminLogoutBtn" onclick="exitAdmin()" class="hidden bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-bold px-3 py-1.5 rounded-md transition-all">
-              KELUAR ADMIN
-            </button>
-            <span id="versionTrigger" onclick="checkAdminClick()" class="text-xs font-bold text-slate-400 cursor-pointer select-none px-2 py-1 hover:bg-slate-100 rounded-md">v1.0</span>
+            <button id="adminLogoutBtn" onclick="exitAdmin()" class="hidden bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-bold px-3 py-1.5 rounded-md transition-all">KELUAR ADMIN</button>
+            <span id="versionTrigger" onclick="checkAdminClick()" class="text-xs font-bold text-slate-400 cursor-pointer select-none px-2 py-1 hover:bg-slate-100 rounded-md">v2.0</span>
           </div>
         </div>
 
         <div class="flex items-center md:hidden">
-          <button onclick="toggleMobileMenu()" class="p-2 rounded-md text-slate-500 hover:bg-slate-100">
+          <button onclick="toggleMobileMenu()" class="p-2 rounded-md text-slate-500 hover:bg-slate-100" aria-label="Menu">
             <i data-lucide="menu" class="w-6 h-6"></i>
           </button>
         </div>
-
       </div>
     </div>
 
-    <!-- Mobile Drawer Menu -->
-  <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 py-3 space-y-2 transition-all shadow-md">
-    <button onclick="switchTab('dashboard'); toggleMobileMenu()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-      <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-600"></i>
-      <span>Dashboard</span>
-    </button>
-    <button onclick="switchTab('calendar'); toggleMobileMenu()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-      <i data-lucide="calendar" class="w-4 h-4 text-sky-600"></i>
-      <span>Jadual Tempahan</span>
-    </button>
-    <button onclick="switchTab('list'); toggleMobileMenu()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-      <i data-lucide="list-filter" class="w-4 h-4 text-sky-600"></i>
-      <span>Senarai Tempahan</span>
-    </button>
-    <button onclick="switchTab('reports'); toggleMobileMenu()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
-      <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-600"></i>
-      <span>Laporan & Analitik</span>
-    </button>
-    <div onclick="checkAdminClick()" class="text-[10px] font-bold text-slate-400 cursor-pointer select-none text-center pt-2 border-t border-slate-100">v1.0</div>
-  </div>
-      <div onclick="checkAdminClick()" class="text-xs font-bold text-slate-400 cursor-pointer select-none text-center py-2">v1.0</div>
+    <!-- Menu mudah alih -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-md">
+      <button onclick="switchTab('dashboard'); toggleMobileMenu()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 text-sky-600"></i><span>Dashboard</span>
+      </button>
+      <button onclick="switchTab('calendar'); toggleMobileMenu()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="calendar" class="w-4 h-4 text-sky-600"></i><span>Jadual Tempahan</span>
+      </button>
+      <button onclick="switchTab('list'); toggleMobileMenu()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="list-filter" class="w-4 h-4 text-sky-600"></i><span>Senarai Tempahan</span>
+      </button>
+      <button onclick="switchTab('reports'); toggleMobileMenu()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-600"></i><span>Laporan &amp; Analitik</span>
+      </button>
+      <div class="flex items-center justify-between pt-2 mt-1 border-t border-slate-100">
+        <button onclick="manualRefresh()" id="syncStatusMobile" class="text-[11px] text-slate-400 font-medium">Memuatkan data...</button>
+        <button id="adminLogoutBtnMobile" onclick="exitAdmin(); toggleMobileMenu()" class="hidden bg-red-100 text-red-700 text-[10px] font-bold px-3 py-1.5 rounded-md">KELUAR ADMIN</button>
+        <span id="versionTriggerMobile" onclick="checkAdminClick()" class="text-[11px] font-bold text-slate-400 cursor-pointer select-none px-2 py-1">v2.0</span>
+      </div>
     </div>
 
     <nav class="bg-slate-50/80 border-t border-slate-200 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto flex space-x-1 sm:space-x-4 overflow-x-auto py-2 scrollbar-none" id="mainNavTabs">
-        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab active bg-sky-600 text-white shadow-sm flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          <span>Dashboard</span>
+      <div class="max-w-7xl mx-auto flex space-x-1 sm:space-x-4 overflow-x-auto py-2 scrollbar-none">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab bg-sky-600 text-white shadow-sm flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span>
         </button>
-        <button onclick="switchTab('calendar')" id="tab-calendar" class="nav-tab text-slate-600 hover:bg-slate-100 flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
-          <i data-lucide="calendar" class="w-4 h-4"></i>
-          <span>Jadual Tempahan</span>
+        <button onclick="switchTab('calendar')" id="tab-calendar" class="nav-tab text-slate-600 hover:bg-slate-100 flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          <i data-lucide="calendar" class="w-4 h-4"></i><span>Jadual Tempahan</span>
         </button>
-        <button onclick="switchTab('list')" id="tab-list" class="nav-tab text-slate-600 hover:bg-slate-100 flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
-          <i data-lucide="list-filter" class="w-4 h-4"></i>
-          <span>Senarai Tempahan</span>
+        <button onclick="switchTab('list')" id="tab-list" class="nav-tab text-slate-600 hover:bg-slate-100 flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          <i data-lucide="list-filter" class="w-4 h-4"></i><span>Senarai Tempahan</span>
         </button>
-        <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab text-slate-600 hover:bg-slate-100 flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-          <span>Laporan & Analitik</span>
+        <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab text-slate-600 hover:bg-slate-100 flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Laporan &amp; Analitik</span>
         </button>
       </div>
     </nav>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8" id="mainContent">
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- ============================ DASHBOARD ============================ -->
     <section id="view-dashboard" class="view-section space-y-6">
       <div class="bg-gradient-to-r from-sky-600 to-indigo-700 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
-        <div class="absolute -right-10 -bottom-10 opacity-10 text-white">
-          <i data-lucide="layout" class="w-64 h-64"></i>
-        </div>
+        <div class="absolute -right-10 -bottom-10 opacity-10 text-white"><i data-lucide="monitor" class="w-64 h-64"></i></div>
         <div class="relative z-10 max-w-2xl">
           <span class="bg-white/20 text-white text-xs font-medium px-3 py-1 rounded-full backdrop-blur-sm">Selamat Datang</span>
-          <h2 class="text-2xl sm:text-3xl font-bold mt-2" id="welcomeTeacherTitle">Portal Tempahan Makmal Komputer</h2>
-          <p class="text-sky-100 text-xs sm:text-sm mt-1">Tempah slot Makmal Komputer secara dalam talian dengan mudah dan semak ketersediaan peralatan masa nyata.</p>
+          <h2 class="text-2xl sm:text-3xl font-bold mt-2">Portal Tempahan Makmal Komputer</h2>
+          <p class="text-sky-100 text-xs sm:text-sm mt-1">Semak slot kosong dan tempah Makmal Komputer secara dalam talian dengan mudah.</p>
+          <p class="text-sky-100 text-[11px] mt-2 flex items-center gap-1.5" id="approvalNote">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i><span>Memuatkan tetapan...</span>
+          </p>
           <div class="mt-4 flex flex-wrap gap-3">
-            <button onclick="switchTab('calendar')" class="bg-white text-sky-700 hover:bg-sky-50 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition-all shadow-sm flex items-center space-x-2">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>Buat Tempahan Baru</span>
+            <button onclick="openBookingModal()" class="bg-white text-sky-700 hover:bg-sky-50 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition-all shadow-sm flex items-center space-x-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i><span>Buat Tempahan Baru</span>
+            </button>
+            <button onclick="switchTab('calendar')" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition-all flex items-center space-x-2">
+              <i data-lucide="calendar-search" class="w-4 h-4"></i><span>Semak Slot Kosong</span>
             </button>
           </div>
         </div>
@@ -196,9 +159,9 @@
           </div>
           <div class="mt-3">
             <div class="text-2xl font-bold text-slate-900" id="statTotalWeek">0</div>
+            <div class="text-[11px] text-slate-400" id="statWeekRange">&nbsp;</div>
           </div>
         </div>
-
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
           <div class="flex justify-between items-start">
             <span class="text-xs font-semibold text-slate-500">Slot Kosong</span>
@@ -206,9 +169,9 @@
           </div>
           <div class="mt-3">
             <div class="text-2xl font-bold text-emerald-600" id="statFreeSlots">0</div>
+            <div class="text-[11px] text-slate-400">slot 30 minit minggu ini</div>
           </div>
         </div>
-
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
           <div class="flex justify-between items-start">
             <span class="text-xs font-semibold text-slate-500">Slot Digunakan</span>
@@ -216,9 +179,9 @@
           </div>
           <div class="mt-3">
             <div class="text-2xl font-bold text-indigo-600" id="statUsedSlots">0</div>
+            <div class="text-[11px] text-slate-400" id="statUsedHours">0 jam diluluskan</div>
           </div>
         </div>
-
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
           <div class="flex justify-between items-start">
             <span class="text-xs font-semibold text-slate-500">Kadar Penggunaan</span>
@@ -227,7 +190,7 @@
           <div class="mt-3">
             <div class="text-2xl font-bold text-purple-600" id="statUsageRate">0%</div>
             <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-              <div id="statProgressBar" class="bg-purple-600 h-1.5 rounded-full" style="width: 0%"></div>
+              <div id="statProgressBar" class="bg-purple-600 h-1.5 rounded-full transition-all" style="width: 0%"></div>
             </div>
           </div>
         </div>
@@ -238,121 +201,129 @@
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
             <div>
               <h3 class="font-bold text-slate-800 text-base">Jadual Penggunaan Hari Ini</h3>
-              <p class="text-xs text-slate-500" id="todayScheduleSubtitle">Ringkasan penggunaan Makmal Komputer hari ini</p>
+              <p class="text-xs text-slate-500" id="todayScheduleSubtitle">&nbsp;</p>
             </div>
             <button onclick="switchTab('calendar')" class="text-xs text-sky-600 hover:text-sky-700 font-semibold flex items-center gap-1">
-              <span>Buka Jadual Penuh</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              <span>Jadual Penuh</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-          <div id="todayBookingsList" class="space-y-3 min-h-[220px]"></div>
+          <div id="todayBookingsList" class="space-y-3 min-h-[200px]"></div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
-            <h3 class="font-bold text-slate-800 text-base">Status Menunggu Kelulusan</h3>
+            <h3 class="font-bold text-slate-800 text-base">Menunggu Kelulusan</h3>
             <span id="pendingCountBadge" class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
           </div>
-          <div id="pendingApprovalsList" class="space-y-3"></div>
+          <div id="pendingApprovalsList" class="space-y-3 max-h-[420px] overflow-y-auto"></div>
         </div>
       </div>
     </section>
 
+    <!-- ============================ KALENDAR ============================ -->
     <section id="view-calendar" class="view-section hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
-        <div class="flex items-center space-x-2 w-full md:w-auto justify-between md:justify-start">
+        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-start">
           <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl">
-            <button onclick="navigateWeek(-1)" class="p-1.5 hover:bg-white rounded-lg transition-all text-slate-600" title="Minggu Sebelum">
-              <i data-lucide="chevron-left" class="w-5 h-5"></i>
-            </button>
-            <button onclick="resetToCurrentWeek()" class="px-3 py-1 bg-white shadow-sm text-xs font-bold text-slate-800 rounded-lg">
-              Minggu Semasa
-            </button>
-            <button onclick="navigateWeek(1)" class="p-1.5 hover:bg-white rounded-lg transition-all text-slate-600" title="Minggu Seterusnya">
-              <i data-lucide="chevron-right" class="w-5 h-5"></i>
-            </button>
+            <button onclick="navigateWeek(-1)" class="p-1.5 hover:bg-white rounded-lg transition-all text-slate-600" title="Minggu Sebelum"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+            <button onclick="resetToCurrentWeek()" class="px-3 py-1 bg-white shadow-sm text-xs font-bold text-slate-800 rounded-lg">Minggu Semasa</button>
+            <button onclick="navigateWeek(1)" class="p-1.5 hover:bg-white rounded-lg transition-all text-slate-600" title="Minggu Seterusnya"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
           </div>
           <span class="text-sm font-bold text-slate-800" id="calendarWeekRangeLabel"></span>
         </div>
-
         <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
-          <select id="calendarSubjectFilter" onchange="renderCalendar()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <select id="calendarSubjectFilter" onchange="renderCalendar()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
             <option value="ALL">Semua Subjek</option>
             <option value="Sains">Sains</option>
             <option value="Matematik">Matematik</option>
             <option value="Bahasa Melayu">Bahasa Melayu</option>
             <option value="Bahasa Inggeris">Bahasa Inggeris</option>
-            <option value="RBT">RBT / ASK</option>
+            <option value="RBT">RBT / ASK / ICT</option>
+            <option value="Lain-lain">Lain-lain Sesi</option>
           </select>
-
-          <button id="adminBlockBtn" onclick="blockDatePrompt()" class="hidden bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl items-center space-x-1.5 shadow-sm transition-all">
-            <i data-lucide="lock" class="w-4 h-4"></i>
-            <span>Block Tarikh</span>
+          <button id="adminBlockBtn" onclick="openBlockModal()" class="hidden bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl items-center space-x-1.5 shadow-sm transition-all">
+            <i data-lucide="lock" class="w-4 h-4"></i><span>Kunci Tarikh</span>
           </button>
-          
           <button onclick="openBookingModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center space-x-1.5 shadow-sm transition-all">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Tempah Slot</span>
+            <i data-lucide="plus" class="w-4 h-4"></i><span>Tempah Slot</span>
           </button>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-        <div class="grid grid-cols-7 bg-slate-100/80 border-b border-slate-200 text-xs font-bold text-slate-700 sticky top-16 z-20">
-          <div class="p-3 text-center border-r border-slate-200 bg-slate-100 text-slate-500">Masa</div>
-          <div class="p-3 text-center border-r border-slate-200 day-header" id="header-Mon">Isnin <span class="block text-[10px] font-normal text-slate-500" id="date-Mon">--</span></div>
-          <div class="p-3 text-center border-r border-slate-200 day-header" id="header-Tue">Selasa <span class="block text-[10px] font-normal text-slate-500" id="date-Tue">--</span></div>
-          <div class="p-3 text-center border-r border-slate-200 day-header" id="header-Wed">Rabu <span class="block text-[10px] font-normal text-slate-500" id="date-Wed">--</span></div>
-          <div class="p-3 text-center border-r border-slate-200 day-header" id="header-Thu">Khamis <span class="block text-[10px] font-normal text-slate-500" id="date-Thu">--</span></div>
-          <div class="p-3 text-center border-r border-slate-200 day-header" id="header-Fri">Jumaat <span class="block text-[10px] font-normal text-slate-500" id="date-Fri">--</span></div>
-          <div class="p-3 text-center day-header" id="header-Sat">Sabtu <span class="block text-[10px] font-normal text-slate-500" id="date-Sat">--</span></div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-auto max-h-[640px]">
+          <div class="min-w-[760px]">
+            <div class="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-700 sticky top-0 z-10">
+              <div class="p-3 text-center border-r border-slate-200 text-slate-500">Masa</div>
+              <div class="p-3 text-center border-r border-slate-200" id="header-Mon">Isnin <span class="block text-[10px] font-normal text-slate-500" id="date-Mon">--</span></div>
+              <div class="p-3 text-center border-r border-slate-200" id="header-Tue">Selasa <span class="block text-[10px] font-normal text-slate-500" id="date-Tue">--</span></div>
+              <div class="p-3 text-center border-r border-slate-200" id="header-Wed">Rabu <span class="block text-[10px] font-normal text-slate-500" id="date-Wed">--</span></div>
+              <div class="p-3 text-center border-r border-slate-200" id="header-Thu">Khamis <span class="block text-[10px] font-normal text-slate-500" id="date-Thu">--</span></div>
+              <div class="p-3 text-center border-r border-slate-200" id="header-Fri">Jumaat <span class="block text-[10px] font-normal text-slate-500" id="date-Fri">--</span></div>
+              <div class="p-3 text-center" id="header-Sat">Sabtu <span class="block text-[10px] font-normal text-slate-500" id="date-Sat">--</span></div>
+            </div>
+            <div id="timetableGrid"></div>
+          </div>
         </div>
-        <div class="overflow-y-auto max-h-[600px] relative" id="timetableGrid"></div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 bg-slate-100 p-3 rounded-xl gap-2">
-        <div class="flex items-center gap-4">
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-white border border-slate-300 rounded"></span> Slot Kosong</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-emerald-500 rounded"></span> Tempahan Diluluskan</span>
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-white border border-slate-300 rounded"></span> Kosong</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-emerald-500 rounded"></span> Diluluskan</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-amber-400 rounded"></span> Menunggu Kelulusan</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-slate-700 rounded"></span> Dikunci Admin</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 slot-past border border-slate-200 rounded"></span> Masa Lepas</span>
         </div>
-        <div>* Klik pada mana-mana slot kosong untuk membuat tempahan baru.</div>
+        <div>* Klik slot kosong untuk menempah. Klik tempahan untuk melihat butiran.</div>
       </div>
     </section>
 
+    <!-- ============================ SENARAI ============================ -->
     <section id="view-list" class="view-section hidden space-y-4">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div class="relative w-full md:w-80">
-            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
-            <input type="text" id="searchInput" onkeyup="applyListFilters()" placeholder="Cari nama guru, subjek, kelas..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+          <div class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
+            <div class="relative w-full sm:w-72">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+              <input type="text" id="searchInput" oninput="applyListFilters()" placeholder="Cari nama guru, subjek, kelas..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+            <select id="statusFilter" onchange="applyListFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="ALL">Semua Status</option>
+              <option value="Diluluskan">Diluluskan</option>
+              <option value="Menunggu Kelulusan">Menunggu Kelulusan</option>
+              <option value="Dibatalkan">Dibatalkan</option>
+              <option value="DIKUNCI">Dikunci Admin</option>
+            </select>
+            <input type="month" id="monthFilter" onchange="applyListFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" title="Tapis mengikut bulan">
           </div>
-          <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+          <div class="flex items-center gap-2 justify-end">
+            <span id="listCount" class="text-xs text-slate-500 mr-1"></span>
             <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center space-x-1 transition-all shadow-sm">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              <span>Eksport Excel</span>
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>Eksport Excel</span>
             </button>
-
             <button onclick="printBookingList()" class="bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center space-x-1 transition-all">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>Cetak PDF</span>
+              <i data-lucide="printer" class="w-4 h-4"></i><span>Cetak</span>
             </button>
             <button onclick="openBookingModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center space-x-1.5 transition-all">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Tempah Baru</span>
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Tempah Baru</span>
             </button>
           </div>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto" id="printArea">
+        <div class="print-only p-4">
+          <h2 style="font-size:16px;font-weight:700;">Rekod Tempahan Makmal Komputer – SK Taman Bukit Maluri</h2>
+          <p style="font-size:11px;color:#475569;" id="printMeta"></p>
+        </div>
         <table class="w-full text-left text-xs sm:text-sm text-slate-600">
           <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px] tracking-wider border-b border-slate-200">
             <tr>
-              <th class="p-3.5">Tarikh & Hari</th>
+              <th class="p-3.5">Tarikh &amp; Hari</th>
               <th class="p-3.5">Masa</th>
               <th class="p-3.5">Guru</th>
-              <th class="p-3.5">Kelas & Subjek</th>
+              <th class="p-3.5">Kelas &amp; Subjek</th>
               <th class="p-3.5">Murid</th>
               <th class="p-3.5">Status</th>
               <th class="p-3.5 no-print text-right">Tindakan</th>
@@ -363,88 +334,106 @@
       </div>
     </section>
 
+    <!-- ============================ LAPORAN ============================ -->
     <section id="view-reports" class="view-section hidden space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
         <div>
-          <h2 class="text-xl font-bold text-slate-900">Laporan & Analitik Penggunaan</h2>
-          <p class="text-xs text-slate-500">Statistik terperinci penggunaan Makmal Komputer bagi tujuan pemantauan.</p>
+          <h2 class="text-xl font-bold text-slate-900">Laporan &amp; Analitik Penggunaan</h2>
+          <p class="text-xs text-slate-500">Statistik tempahan yang diluluskan (tidak termasuk slot dikunci).</p>
+        </div>
+        <select id="reportPeriod" onchange="updateCharts()" class="bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <option value="ALL">Semua Tempoh</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Jumlah Sesi</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1" id="repSessions">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Jumlah Jam Penggunaan</div>
+          <div class="text-2xl font-bold text-sky-600 mt-1" id="repHours">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Jumlah Murid Terlibat</div>
+          <div class="text-2xl font-bold text-emerald-600 mt-1" id="repStudents">0</div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="font-bold text-slate-800 text-sm">Penggunaan Mengikut Subjek / Panitia</h3>
-          <div class="h-64">
-            <canvas id="chartSubject"></canvas>
-          </div>
+          <div class="h-64 relative"><canvas id="chartSubject"></canvas></div>
         </div>
-
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="font-bold text-slate-800 text-sm">Kekerapan Tempahan Mengikut Hari</h3>
-          <div class="h-64">
-            <canvas id="chartDay"></canvas>
-          </div>
+          <div class="h-64 relative"><canvas id="chartDay"></canvas></div>
         </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="font-bold text-slate-800 text-sm">Guru Paling Kerap Menggunakan Makmal</h3>
+        <div id="topTeachers" class="text-xs"></div>
       </div>
     </section>
   </main>
 
-  <div id="bookingModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 relative overflow-hidden border border-slate-100 max-h-[90vh] overflow-y-auto">
+  <footer class="text-center text-[11px] text-slate-400 py-4">Sistem Tempahan Makmal Komputer • SK Taman Bukit Maluri</footer>
+
+  <!-- ============================ MODAL TEMPAHAN ============================ -->
+  <div id="bookingModal" class="modal fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-100 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <div class="flex items-center space-x-2">
-          <div class="p-2 bg-sky-100 text-sky-600 rounded-xl">
-            <i data-lucide="calendar-plus" class="w-5 h-5"></i>
-          </div>
-          <h3 class="font-bold text-slate-900 text-base" id="modalTitle">Tempahan Slot Makmal</h3>
+          <div class="p-2 bg-sky-100 text-sky-600 rounded-xl"><i data-lucide="calendar-plus" class="w-5 h-5"></i></div>
+          <h3 class="font-bold text-slate-900 text-base">Tempahan Slot Makmal</h3>
         </div>
-        <button type="button" onclick="closeBookingModal()" class="text-slate-400 hover:text-slate-600 p-1">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button type="button" onclick="closeModal('bookingModal')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <form id="bookingForm" onsubmit="handleSaveBooking(event)" class="space-y-3 text-xs sm:text-sm">
-        <input type="hidden" id="bookingId">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Nama Guru / Pemohon</label>
-            <input type="text" id="inputTeacherName" placeholder="Contoh: Cikgu Ali" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl font-medium text-slate-700" required>
+            <label class="block font-semibold text-slate-700 mb-1">Nama Guru / Pemohon <span class="text-red-500">*</span></label>
+            <input type="text" id="inputTeacherName" maxlength="80" placeholder="Contoh: Cikgu Ali" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl font-medium text-slate-700" required>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">No. Telefon (Pilihan)</label>
-            <input type="tel" id="inputPhone" placeholder="012-3456789" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl">
+            <input type="tel" id="inputPhone" maxlength="20" placeholder="012-3456789" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl">
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Tarikh</label>
+            <label class="block font-semibold text-slate-700 mb-1">Tarikh <span class="text-red-500">*</span></label>
             <input type="date" id="inputDate" onchange="updateDayFromDate(this.value)" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Hari</label>
-            <input type="text" id="inputDay" class="w-full p-2 bg-slate-100 border border-slate-200 rounded-xl font-bold text-slate-700" readonly>
+            <input type="text" id="inputDay" class="w-full p-2 bg-slate-100 border border-slate-200 rounded-xl font-bold text-slate-700" readonly tabindex="-1">
           </div>
         </div>
+        <p id="dateWarning" class="hidden text-[11px] text-red-600 font-semibold -mt-1"></p>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Masa Mula</label>
-            <select id="inputStartTime" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required></select>
+            <label class="block font-semibold text-slate-700 mb-1">Masa Mula <span class="text-red-500">*</span></label>
+            <select id="inputStartTime" onchange="onStartTimeChange()" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required></select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Masa Tamat</label>
+            <label class="block font-semibold text-slate-700 mb-1">Masa Tamat <span class="text-red-500">*</span></label>
             <select id="inputEndTime" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required></select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Kelas / Kumpulan</label>
-            <input type="text" id="inputClass" placeholder="Contoh: 5 " class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required>
+            <label class="block font-semibold text-slate-700 mb-1">Kelas / Kumpulan <span class="text-red-500">*</span></label>
+            <input type="text" id="inputClass" maxlength="40" placeholder="Contoh: 5 Bestari" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Subjek / Tujuan</label>
+            <label class="block font-semibold text-slate-700 mb-1">Subjek / Tujuan <span class="text-red-500">*</span></label>
             <select id="inputSubject" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required>
               <option value="Sains">Sains</option>
               <option value="Matematik">Matematik</option>
@@ -457,606 +446,989 @@
         </div>
 
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Bilangan Murid / Peserta</label>
-          <input type="number" id="inputStudentCount" value="30" min="1" max="50" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required>
+          <label class="block font-semibold text-slate-700 mb-1">Bilangan Murid / Peserta <span class="text-red-500">*</span></label>
+          <input type="number" id="inputStudentCount" value="30" min="1" max="60" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required>
         </div>
 
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Catatan / Peralatan Diperlukan</label>
-          <textarea id="inputNotes" rows="2" placeholder="Contoh: Memerlukan 30 unit PC dan projektor" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl"></textarea>
+          <textarea id="inputNotes" rows="2" maxlength="300" placeholder="Contoh: Memerlukan 30 unit PC dan projektor" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl"></textarea>
         </div>
 
         <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeBookingModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-all">
-            Batal
-          </button>
-          <button type="submit" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl transition-all shadow-md">
-            Simpan Tempahan
-          </button>
+          <button type="button" onclick="closeModal('bookingModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-all">Batal</button>
+          <button type="submit" id="saveBookingBtn" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 disabled:opacity-60 disabled:cursor-wait text-white font-bold rounded-xl transition-all shadow-md">Simpan Tempahan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
-
-  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-100">
-      <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto">
-        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+  <!-- ============================ MODAL BUTIRAN ============================ -->
+  <div id="detailModal" class="modal fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base">Butiran Tempahan</h3>
+        <button type="button" onclick="closeModal('detailModal')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+      <div id="detailContent" class="text-sm"></div>
+      <div id="detailActions" class="flex justify-end gap-2 pt-3 border-t border-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- ============================ MODAL LOG MASUK ============================ -->
+  <div id="loginModal" class="modal fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 border border-slate-100">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 bg-slate-800 text-white rounded-full flex items-center justify-center mx-auto"><i data-lucide="shield-check" class="w-6 h-6"></i></div>
+        <h3 class="font-bold text-slate-900 text-base">Log Masuk Admin ICT</h3>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-3">
+        <input type="password" id="adminPassword" autocomplete="current-password" placeholder="Kata laluan" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" required>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('loginModal')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Batal</button>
+          <button type="submit" id="loginBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 disabled:opacity-60 text-white text-xs font-bold rounded-xl">Log Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================ MODAL KUNCI TARIKH ============================ -->
+  <div id="blockModal" class="modal fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 border border-slate-100">
+      <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+        <div class="p-2 bg-slate-800 text-white rounded-xl"><i data-lucide="lock" class="w-5 h-5"></i></div>
+        <h3 class="font-bold text-slate-900 text-base">Kunci Tarikh / Slot</h3>
+      </div>
+      <form onsubmit="handleBlock(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tarikh</label>
+          <input type="date" id="blockDate" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl" required>
+        </div>
+        <label class="flex items-center gap-2 font-semibold text-slate-700">
+          <input type="checkbox" id="blockFullDay" onchange="toggleBlockTimes()" checked class="w-4 h-4"> Kunci sepanjang hari (07:00 – 17:00)
+        </label>
+        <div id="blockTimes" class="grid grid-cols-2 gap-3 hidden">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Masa Mula</label>
+            <select id="blockStart" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl"></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Masa Tamat</label>
+            <select id="blockEnd" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Sebab</label>
+          <input type="text" id="blockReason" maxlength="100" placeholder="Contoh: Peperiksaan / Penyelenggaraan" class="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl">
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('blockModal')" class="px-4 py-2 bg-slate-100 text-slate-700 font-bold rounded-xl">Batal</button>
+          <button type="submit" id="blockBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 disabled:opacity-60 text-white font-bold rounded-xl">Kunci</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================ MODAL PENGESAHAN ============================ -->
+  <div id="confirmModal" class="modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-100">
+      <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
       <div>
         <h3 class="font-bold text-slate-900 text-base" id="confirmTitle">Pengesahan Tindakan</h3>
-        <p class="text-xs text-slate-500 mt-1" id="confirmMessage">Adakah anda pasti ingin meneruskan tindakan ini?</p>
+        <p class="text-xs text-slate-500 mt-1" id="confirmMessage">Adakah anda pasti?</p>
       </div>
       <div class="flex justify-center space-x-3 pt-2">
-        <button onclick="closeConfirmModal(false)" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Batal</button>
+        <button onclick="closeModal('confirmModal')" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Batal</button>
         <button id="confirmBtnYes" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-md">Ya, Teruskan</button>
       </div>
     </div>
   </div>
 
+  <div id="toastContainer" class="fixed bottom-5 right-5 left-5 sm:left-auto z-[70] space-y-2 pointer-events-none flex flex-col items-end"></div>
+
   <script>
+    /* =====================================================================
+       KONFIGURASI
+       ===================================================================== */
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyghH-4HWK3aWRf2PGMogVKidOw2Tsn9z3d40MqnbaLfKvjmKTnnop5RqjE2r8FVx2EDw/exec";
+
     const TIME_SLOTS = ["07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00"];
+    const SLOT_STARTS = TIME_SLOTS.slice(0, -1);
     const DAYS = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
-    let appState = { user: { role: 'Guru' }, currentTab: 'dashboard', currentWeekOffset: 0, bookings: [], settings: { approvalMode: 'AUTO' } };
+    const DAY_CODES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const DAY_NAMES_FULL = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+    const SUBJECTS = ["Sains", "Matematik", "Bahasa Melayu", "Bahasa Inggeris", "RBT", "Lain-lain"];
+    const SUBJECT_COLORS = { "Sains": "#10b981", "Matematik": "#0284c7", "Bahasa Melayu": "#f59e0b", "Bahasa Inggeris": "#8b5cf6", "RBT": "#ef4444", "Lain-lain": "#64748b" };
+    const SUBJECT_LABELS = { "RBT": "RBT / ASK / ICT", "Lain-lain": "Lain-lain Sesi" };
+    const BLOCK_SUBJECT = "DIKUNCI";
+    const CACHE_KEY = "makmalAppBookings_v2";
+    const TOKEN_KEY = "makmalAdminToken";
+    const PROFILE_KEY = "makmalTeacherProfile";
 
-    /* --- FUNGSI PANGKALAN DATA (GOOGLE SHEETS) --- */
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwA3VnIVM00Sfpd1vcH-YH5b17iNMVNxlwOTDIrH6vHwBwA64CmgJfbTMb8Y7Hf7vHh/exec";
+    let appState = {
+      isAdmin: false,
+      token: "",
+      currentTab: "dashboard",
+      weekOffset: 0,
+      bookings: [],
+      settings: { approvalMode: "MANUAL" },
+      lastSync: null,
+      syncError: false,
+      oldScriptWarned: false
+    };
 
-    async function saveData() {
-      // Backup di phone/PC sendiri supaya sistem terasa laju
-      localStorage.setItem('makmalAppBookings', JSON.stringify(appState.bookings));
-      
-      // Hantar data ke Google Sheets di belakang tabir (tanpa ubah muka depan URL)
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify(appState.bookings)
-        });
-      } catch (error) {
-        console.error("Gagal berhubung dengan Google Sheets", error);
-      }
+    /* =====================================================================
+       PEMBANTU
+       ===================================================================== */
+    const pad = n => String(n).padStart(2, "0");
+    const toYMD = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    function parseYMD(s) { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); }
+    const todayYMD = () => toYMD(new Date());
+    function nowHHMM() { const n = new Date(); return `${pad(n.getHours())}:${pad(n.getMinutes())}`; }
+    const dayNameOf = ymd => DAY_NAMES_FULL[parseYMD(ymd).getDay()];
+    function fmtDate(ymd, opts) { return parseYMD(ymd).toLocaleDateString("ms-MY", opts || { day: "numeric", month: "short", year: "numeric" }); }
+    function toMin(t) { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; }
+    const slotCount = (s, e) => Math.max(0, (toMin(e) - toMin(s)) / 30);
+    const isBlock = b => b.subject === BLOCK_SUBJECT;
+    const subjectLabel = s => SUBJECT_LABELS[s] || s;
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function isPastSlot(date, slotStart) {
+      const t = todayYMD();
+      if (date < t) return true;
+      if (date > t) return false;
+      return toMin(slotStart) + 30 <= toMin(nowHHMM());
+    }
+    function getDatesOfWeek(offset = 0) {
+      const now = new Date();
+      const day = now.getDay();
+      // Pada hari Ahad, "minggu semasa" ialah minggu yang akan bermula esok
+      const diff = now.getDate() + (day === 0 ? 1 : 1 - day) + offset * 7;
+      const out = [];
+      for (let i = 0; i < 6; i++) out.push(toYMD(new Date(now.getFullYear(), now.getMonth(), diff + i)));
+      return out;
+    }
+    function storage(kind) { try { return window[kind]; } catch (e) { return null; } }
+    const store = {
+      get(k, kind = "localStorage") { try { return storage(kind).getItem(k); } catch (e) { return null; } },
+      set(k, v, kind = "localStorage") { try { storage(kind).setItem(k, v); } catch (e) {} },
+      del(k, kind = "localStorage") { try { storage(kind).removeItem(k); } catch (e) {} }
+    };
+    function normalizeBooking(b) {
+      const t = v => { const s = String(v || "").trim(); return /^\d:\d\d$/.test(s) ? "0" + s : s.slice(0, 5); };
+      return { ...b, id: String(b.id), date: String(b.date || ""), startTime: t(b.startTime), endTime: t(b.endTime),
+               studentCount: parseInt(b.studentCount, 10) || 0, status: b.status || "Menunggu Kelulusan" };
+    }
+    function statusBadge(b) {
+      if (isBlock(b) && b.status !== "Dibatalkan") return `<span class="bg-slate-800 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">Dikunci</span>`;
+      if (b.status === "Diluluskan") return `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Diluluskan</span>`;
+      if (b.status === "Menunggu Kelulusan") return `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Menunggu</span>`;
+      return `<span class="bg-red-100 text-red-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Dibatalkan</span>`;
+    }
+    function setBtnLoading(btn, loading, text) {
+      if (!btn) return;
+      if (loading) { btn.dataset.label = btn.textContent; btn.textContent = text || "Sila tunggu..."; btn.disabled = true; }
+      else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
     }
 
-    async function loadData() {
-      // 1. Tunjuk jadual dari memori tempatan dahulu supaya tak nampak kosong
-      const saved = localStorage.getItem('makmalAppBookings');
-      if (saved) appState.bookings = JSON.parse(saved);
-      
-      // 2. Tarik data rasmi dari Google Sheets (jika ada tempahan dari guru lain)
-      try {
-        const response = await fetch(SCRIPT_URL);
-        const data = await response.json();
-        
-        // Pastikan format nombor pelajar dibaca dengan betul
-        data.forEach(b => b.studentCount = parseInt(b.studentCount) || 0);
-        
-        appState.bookings = data;
-        
-        // 3. Kemas kini (refresh) semua paparan jadual dan graf
-        if (typeof renderDashboard === "function") renderDashboard();
-        if (typeof renderCalendar === "function") renderCalendar();
-        if (typeof renderBookingList === "function") renderBookingList();
-        if (typeof updateCharts === "function") updateCharts();
-      } catch (error) {
-        console.error("Gagal muat turun data dari Google Sheets", error);
-      }
+    /* =====================================================================
+       SAMBUNGAN KE GOOGLE APPS SCRIPT
+       ===================================================================== */
+    async function apiGet(params) {
+      const res = await fetch(`${SCRIPT_URL}?${new URLSearchParams(params)}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+    async function apiPost(payload) {
+      // Tiada header Content-Type supaya permintaan tidak memerlukan CORS preflight
+      const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
     }
 
-    window.onload = function() {
-      loadData(); // Muat turun data yang tersimpan setiap kali web dibuka
-      startDigitalClock();
-      populateTimeOptions();
+    let loadingPromise = null;
+    function loadData() {
+      if (loadingPromise) return loadingPromise;
+      loadingPromise = (async () => {
+        try {
+          const data = await apiGet({ action: "list", token: appState.token });
+          if (Array.isArray(data)) {
+            // Skrip Google masih versi lama
+            if (!appState.oldScriptWarned) {
+              showToast("Skrip Google Sheets masih versi lama. Sila kemas kini Code.gs dan deploy versi baharu.", "error", 8000);
+              appState.oldScriptWarned = true;
+            }
+            throw new Error("Skrip lama");
+          }
+          if (!data || data.ok === false) throw new Error((data && data.error) || "Respons tidak sah");
+
+          appState.bookings = (data.bookings || []).map(normalizeBooking);
+          appState.settings = data.settings || appState.settings;
+          if (appState.token && !data.isAdmin) {
+            clearAdmin();
+            showToast("Sesi Admin telah tamat. Sila log masuk semula.", "warning");
+          } else if (data.isAdmin && !appState.isAdmin) {
+            setAdminUI(true);
+          }
+          appState.lastSync = new Date();
+          appState.syncError = false;
+          saveCache();
+          renderAll();
+        } catch (err) {
+          console.error("Gagal memuatkan data:", err);
+          appState.syncError = true;
+        } finally {
+          updateSyncStatus();
+          loadingPromise = null;
+        }
+      })();
+      return loadingPromise;
+    }
+
+    function saveCache() {
+      // No. telefon tidak disimpan dalam peranti
+      store.set(CACHE_KEY, JSON.stringify(appState.bookings.map(b => ({ ...b, phone: "" }))));
+    }
+
+    function manualRefresh() {
+      setSyncText("Memuat semula...");
+      loadData().then(() => { if (!appState.syncError) showToast("Data dikemas kini.", "success", 1800); });
+    }
+
+    function setSyncText(text, cls) {
+      ["syncStatus", "syncStatusMobile"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = el.className.replace(/text-(slate-400|red-500|emerald-600)/g, "") + " " + (cls || "text-slate-400");
+      });
+    }
+    function updateSyncStatus() {
+      if (appState.syncError) setSyncText("⚠ Gagal menyegerak – klik untuk cuba lagi", "text-red-500");
+      else if (appState.lastSync) setSyncText(`● Dikemas kini ${pad(appState.lastSync.getHours())}:${pad(appState.lastSync.getMinutes())}`, "text-emerald-600");
+    }
+
+    /* =====================================================================
+       NAVIGASI
+       ===================================================================== */
+    function switchTab(tabName) {
+      appState.currentTab = tabName;
+      document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".nav-tab").forEach(el => {
+        el.classList.remove("bg-sky-600", "text-white", "shadow-sm");
+        el.classList.add("text-slate-600", "hover:bg-slate-100");
+      });
+      document.getElementById(`view-${tabName}`)?.classList.remove("hidden");
+      const btn = document.getElementById(`tab-${tabName}`);
+      if (btn) { btn.classList.add("bg-sky-600", "text-white", "shadow-sm"); btn.classList.remove("text-slate-600", "hover:bg-slate-100"); }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function toggleMobileMenu() { document.getElementById("mobileMenu").classList.toggle("hidden"); }
+
+    function renderAll() {
       renderDashboard();
       renderCalendar();
       renderBookingList();
-      initCharts();
-      lucide.createIcons();
-    };
-
-    function switchTab(tabName) {
-      appState.currentTab = tabName;
-      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.nav-tab').forEach(el => {
-        el.classList.remove('bg-sky-600', 'text-white', 'shadow-sm');
-        el.classList.add('text-slate-600', 'hover:bg-slate-100');
-      });
-      const targetView = document.getElementById(`view-${tabName}`);
-      if (targetView) targetView.classList.remove('hidden');
-      const targetTabBtn = document.getElementById(`tab-${tabName}`);
-      if (targetTabBtn) {
-        targetTabBtn.classList.add('bg-sky-600', 'text-white', 'shadow-sm');
-        targetTabBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
-      }
-      if (tabName === 'dashboard') renderDashboard();
-      if (tabName === 'calendar') renderCalendar();
-      if (tabName === 'list') renderBookingList();
-      if (tabName === 'reports') updateCharts();
+      updateCharts();
+      updateApprovalNote();
       lucide.createIcons();
     }
 
-    function toggleMobileMenu() {
-      document.getElementById('mobileMenu').classList.toggle('hidden');
+    function updateApprovalNote() {
+      const el = document.querySelector("#approvalNote span");
+      if (!el) return;
+      el.textContent = appState.settings.approvalMode === "AUTO"
+        ? "Tempahan diluluskan secara automatik jika slot masih kosong."
+        : "Setiap tempahan akan disemak dan diluluskan oleh Admin ICT.";
     }
 
-    let adminClickCount = 0;
-    let adminClickTimer;
-
+    /* =====================================================================
+       ADMIN
+       ===================================================================== */
+    let adminClickCount = 0, adminClickTimer;
     function checkAdminClick() {
+      if (appState.isAdmin) return;
       adminClickCount++;
       clearTimeout(adminClickTimer);
       if (adminClickCount >= 5) {
-        let pass = prompt("Sila masukkan kata laluan Admin:");
-        if (pass === "cikgu123") {
-          appState.user.role = 'Admin ICT';
-          document.getElementById('adminBlockBtn').classList.remove('hidden');
-          document.getElementById('adminBlockBtn').classList.add('flex');
-          const badge = document.getElementById('roleBadge');
-          badge.className = "bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse shadow-md";
-          badge.innerText = "MOD ADMIN AKTIF";
-          document.getElementById('adminLogoutBtn').classList.remove('hidden');
-          document.getElementById('versionTrigger').classList.add('hidden');
-          showToast("Paparan Admin ICT diaktifkan!", "success");
-          renderDashboard();
-          renderBookingList();
-          renderCalendar();
-        } else if (pass !== null) {
-          showToast("Kata laluan salah!", "error");
-        }
         adminClickCount = 0;
+        document.getElementById("adminPassword").value = "";
+        openModal("loginModal");
+        setTimeout(() => document.getElementById("adminPassword").focus(), 50);
       } else {
         adminClickTimer = setTimeout(() => { adminClickCount = 0; }, 2000);
       }
     }
 
-    function renderDashboard() {
-      const activeBookings = appState.bookings.filter(b => b.status === 'Diluluskan');
-      const pendingBookings = appState.bookings.filter(b => b.status === 'Menunggu Kelulusan');
-      const totalWeekBookings = activeBookings.length;
-      const totalSlotsInWeek = 100;
-      const freeSlots = totalSlotsInWeek - totalWeekBookings;
-      const usageRate = totalWeekBookings > 0 ? Math.round((totalWeekBookings / totalSlotsInWeek) * 100) : 0;
-
-      document.getElementById('statTotalWeek').innerText = totalWeekBookings;
-      document.getElementById('statFreeSlots').innerText = freeSlots;
-      document.getElementById('statUsedSlots').innerText = totalWeekBookings;
-      document.getElementById('statUsageRate').innerText = `${usageRate}%`;
-      document.getElementById('statProgressBar').style.width = `${usageRate}%`;
-
-      const todayListContainer = document.getElementById('todayBookingsList');
-      todayListContainer.innerHTML = '';
-      if (activeBookings.length === 0) {
-        todayListContainer.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">Tiada tempahan berjadual untuk masa ini.</div>`;
-      } else {
-        activeBookings.forEach(b => {
-          todayListContainer.innerHTML += `
-            <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
-              <div>
-                <h4 class="font-bold text-slate-800 text-xs">${b.teacherName}</h4>
-                <p class="text-[11px] text-slate-500">${b.date} • ${b.className} • ${b.subject}</p>
-              </div>
-              <div class="p-2 bg-sky-100 text-sky-700 font-bold rounded-lg text-xs">${b.startTime} - ${b.endTime}</div>
-            </div>
-          `;
-        });
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById("loginBtn");
+      const password = document.getElementById("adminPassword").value;
+      setBtnLoading(btn, true, "Menyemak...");
+      try {
+        const r = await apiPost({ action: "login", password });
+        if (!r.ok) throw new Error(r.error || "Log masuk gagal.");
+        appState.token = r.token;
+        store.set(TOKEN_KEY, r.token, "sessionStorage");
+        setAdminUI(true);
+        closeModal("loginModal");
+        showToast("Mod Admin ICT diaktifkan.", "success");
+        loadData(); // muat semula untuk dapatkan no. telefon
+      } catch (err) {
+        showToast(err.message === "Failed to fetch" ? "Tiada sambungan ke pelayan." : err.message, "error");
+      } finally {
+        setBtnLoading(btn, false);
+        document.getElementById("adminPassword").value = "";
       }
-
-      const pendingContainer = document.getElementById('pendingApprovalsList');
-      pendingContainer.innerHTML = '';
-      document.getElementById('pendingCountBadge').innerText = pendingBookings.length;
-
-      if (pendingBookings.length === 0) {
-        pendingContainer.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">Tiada tempahan menunggu kelulusan.</div>`;
-      } else {
-        pendingBookings.forEach(b => {
-          const isAdmin = appState.user.role === 'Admin ICT';
-          pendingContainer.innerHTML += `
-            <div class="p-3 bg-amber-50/80 border border-amber-200 rounded-xl space-y-2">
-              <div class="flex justify-between items-start">
-                <div>
-                  <h4 class="font-bold text-slate-800 text-xs">${b.teacherName}</h4>
-                  <p class="text-[11px] text-amber-900">${b.day}, ${b.date} (${b.startTime})</p>
-                </div>
-                <span class="bg-amber-200 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Menunggu</span>
-              </div>
-              ${isAdmin ? `
-                <div class="flex justify-end space-x-2 pt-2 border-t border-amber-200/60">
-                  <button onclick="approveBooking('${b.id}', false)" class="bg-red-50 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>
-                  <button onclick="approveBooking('${b.id}', true)" class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Luluskan</button>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        });
-      }
-      lucide.createIcons();
     }
 
-    function navigateWeek(direction) { appState.currentWeekOffset += direction; renderCalendar(); }
-    function resetToCurrentWeek() { appState.currentWeekOffset = 0; renderCalendar(); }
+    function setAdminUI(on) {
+      appState.isAdmin = on;
+      const blockBtn = document.getElementById("adminBlockBtn");
+      blockBtn.classList.toggle("hidden", !on);
+      blockBtn.classList.toggle("flex", on);
+      ["adminLogoutBtn", "adminLogoutBtnMobile"].forEach(id => document.getElementById(id).classList.toggle("hidden", !on));
+      ["versionTrigger", "versionTriggerMobile"].forEach(id => document.getElementById(id).classList.toggle("hidden", on));
+      const badge = document.getElementById("roleBadge");
+      if (on) {
+        badge.className = "bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-md whitespace-nowrap";
+        badge.textContent = "Mod Admin";
+      } else {
+        badge.className = "bg-sky-100 text-sky-800 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap";
+        badge.textContent = "Akses Terbuka";
+      }
+      renderAll();
+    }
+
+    function clearAdmin() {
+      appState.token = "";
+      store.del(TOKEN_KEY, "sessionStorage");
+      appState.bookings.forEach(b => b.phone = "");
+      setAdminUI(false);
+    }
+
+    function exitAdmin() {
+      const token = appState.token;
+      if (token) apiPost({ action: "logout", token }).catch(() => {});
+      clearAdmin();
+      showToast("Log keluar berjaya. Kembali ke paparan umum.", "info");
+    }
+
+    function handleAuthError(r) {
+      if (r && r.code === "AUTH") { clearAdmin(); openModal("loginModal"); }
+    }
+
+    /* =====================================================================
+       DASHBOARD
+       ===================================================================== */
+    function renderDashboard() {
+      const today = todayYMD();
+      const weekDates = getDatesOfWeek(0);
+      const weekSet = new Set(weekDates);
+      const weekActive = appState.bookings.filter(b => weekSet.has(b.date) && b.status !== "Dibatalkan");
+
+      const sumSlots = list => list.reduce((s, b) => s + slotCount(b.startTime, b.endTime), 0);
+      const totalSlots = SLOT_STARTS.length * DAYS.length; // 20 slot x 6 hari = 120
+      const blockedSlots = sumSlots(weekActive.filter(isBlock));
+      const approvedSlots = sumSlots(weekActive.filter(b => !isBlock(b) && b.status === "Diluluskan"));
+      const pendingSlots = sumSlots(weekActive.filter(b => !isBlock(b) && b.status === "Menunggu Kelulusan"));
+      const available = Math.max(0, totalSlots - blockedSlots);
+      const free = Math.max(0, available - approvedSlots - pendingSlots);
+      const rate = available > 0 ? Math.round((approvedSlots / available) * 100) : 0;
+
+      document.getElementById("statTotalWeek").textContent = weekActive.filter(b => !isBlock(b)).length;
+      document.getElementById("statWeekRange").textContent = `${fmtDate(weekDates[0], { day: "numeric", month: "short" })} – ${fmtDate(weekDates[5], { day: "numeric", month: "short" })}`;
+      document.getElementById("statFreeSlots").textContent = free;
+      document.getElementById("statUsedSlots").textContent = approvedSlots;
+      document.getElementById("statUsedHours").textContent = `${approvedSlots / 2} jam diluluskan`;
+      document.getElementById("statUsageRate").textContent = `${rate}%`;
+      document.getElementById("statProgressBar").style.width = `${Math.min(rate, 100)}%`;
+
+      // Jadual hari ini
+      const subtitle = document.getElementById("todayScheduleSubtitle");
+      const todayList = document.getElementById("todayBookingsList");
+      const isSunday = new Date().getDay() === 0;
+      subtitle.textContent = fmtDate(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const todays = appState.bookings
+        .filter(b => b.date === today && b.status !== "Dibatalkan")
+        .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+      if (isSunday) {
+        todayList.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs">Hari Ahad – makmal tidak beroperasi.</div>`;
+      } else if (todays.length === 0) {
+        todayList.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs space-y-2">
+            <div>Tiada tempahan untuk hari ini. Makmal kosong sepanjang hari.</div>
+            <button onclick="openBookingModal()" class="text-sky-600 font-semibold hover:underline">+ Tempah sekarang</button>
+          </div>`;
+      } else {
+        const now = nowHHMM();
+        todayList.innerHTML = todays.map(b => {
+          const ongoing = now >= b.startTime && now < b.endTime;
+          const done = now >= b.endTime;
+          const block = isBlock(b);
+          return `
+            <div onclick="openDetailModal('${esc(b.id)}')" class="cursor-pointer flex items-center justify-between gap-3 p-3 border rounded-xl transition-all hover:shadow-sm
+                 ${block ? "bg-slate-100 border-slate-300" : ongoing ? "bg-sky-50 border-sky-300" : "bg-slate-50 border-slate-200"} ${done ? "opacity-60" : ""}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="font-bold text-slate-800 text-xs truncate">${block ? "🔒 " + esc(b.notes || "Dikunci Admin") : esc(b.teacherName)}</h4>
+                  ${ongoing ? `<span class="bg-sky-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full animate-pulse">SEDANG BERLANGSUNG</span>` : ""}
+                  ${!block && b.status === "Menunggu Kelulusan" ? statusBadge(b) : ""}
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">${block ? "Slot tidak boleh ditempah" : `${esc(b.className)} • ${esc(subjectLabel(b.subject))} • ${b.studentCount} murid`}</p>
+              </div>
+              <div class="p-2 ${block ? "bg-slate-700 text-white" : "bg-sky-100 text-sky-700"} font-bold rounded-lg text-xs whitespace-nowrap">${esc(b.startTime)} - ${esc(b.endTime)}</div>
+            </div>`;
+        }).join("");
+      }
+
+      // Menunggu kelulusan
+      const pending = appState.bookings
+        .filter(b => b.status === "Menunggu Kelulusan" && b.date >= today)
+        .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+      document.getElementById("pendingCountBadge").textContent = pending.length;
+      const pendingEl = document.getElementById("pendingApprovalsList");
+      if (pending.length === 0) {
+        pendingEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">Tiada tempahan menunggu kelulusan.</div>`;
+      } else {
+        pendingEl.innerHTML = pending.map(b => `
+          <div class="p-3 bg-amber-50/80 border border-amber-200 rounded-xl space-y-2">
+            <div class="flex justify-between items-start gap-2 cursor-pointer" onclick="openDetailModal('${esc(b.id)}')">
+              <div class="min-w-0">
+                <h4 class="font-bold text-slate-800 text-xs truncate">${esc(b.teacherName)}</h4>
+                <p class="text-[11px] text-amber-900">${esc(b.day)}, ${fmtDate(b.date)} • ${esc(b.startTime)}–${esc(b.endTime)}</p>
+                <p class="text-[11px] text-slate-500 truncate">${esc(b.className)} • ${esc(subjectLabel(b.subject))}</p>
+              </div>
+              <span class="bg-amber-200 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Menunggu</span>
+            </div>
+            ${appState.isAdmin ? `
+              <div class="flex justify-end space-x-2 pt-2 border-t border-amber-200/60">
+                <button onclick="changeStatus('${esc(b.id)}', 'Dibatalkan')" class="bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>
+                <button onclick="changeStatus('${esc(b.id)}', 'Diluluskan')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Luluskan</button>
+              </div>` : ""}
+          </div>`).join("");
+      }
+    }
+
+    /* =====================================================================
+       KALENDAR
+       ===================================================================== */
+    function navigateWeek(direction) { appState.weekOffset += direction; renderCalendar(); lucide.createIcons(); }
+    function resetToCurrentWeek() { appState.weekOffset = 0; renderCalendar(); lucide.createIcons(); }
 
     function renderCalendar() {
-      const timetableGrid = document.getElementById('timetableGrid');
-      timetableGrid.innerHTML = '';
-      const dates = getDatesOfWeek(appState.currentWeekOffset);
-      document.getElementById('calendarWeekRangeLabel').innerText = `${dates[0]} hingga ${dates[4]}`;
-      DAYS.forEach((day, index) => {
-        document.getElementById(`date-${getDayCode(day)}`).innerText = dates[index];
+      const dates = getDatesOfWeek(appState.weekOffset);
+      const today = todayYMD();
+      document.getElementById("calendarWeekRangeLabel").textContent =
+        `${fmtDate(dates[0], { day: "numeric", month: "short" })} – ${fmtDate(dates[5])}`;
+
+      DAY_CODES.forEach((code, i) => {
+        document.getElementById(`date-${code}`).textContent = fmtDate(dates[i], { day: "numeric", month: "short" });
+        const head = document.getElementById(`header-${code}`);
+        head.classList.toggle("bg-sky-100", dates[i] === today);
+        head.classList.toggle("text-sky-800", dates[i] === today);
       });
 
-      const selectedSubject = document.getElementById('calendarSubjectFilter').value;
-      TIME_SLOTS.slice(0, -1).forEach((slotTime) => {
-        const rowEl = document.createElement('div');
-        rowEl.className = 'grid grid-cols-7 border-b border-slate-100 text-xs min-h-[48px]';
-        rowEl.innerHTML = `<div class="p-2 border-r border-slate-200 bg-slate-50 text-slate-500 font-semibold flex items-center justify-center text-[11px]">${slotTime}</div>`;
+      const filter = document.getElementById("calendarSubjectFilter").value;
+      const weekBookings = appState.bookings.filter(b => b.status !== "Dibatalkan" && dates.includes(b.date));
+      let html = "";
 
-        DAYS.forEach((day, dayIdx) => {
-          const slotDate = dates[dayIdx];
-          const booking = appState.bookings.find(b => {
-            if (b.status === 'Dibatalkan') return false;
-            // PEMBETULAN: Periksa tarikh yang tepat! Bukan hari sahaja.
-            if (b.date !== slotDate) return false;
-            if (selectedSubject !== 'ALL' && b.subject !== selectedSubject) return false;
-            return slotTime >= b.startTime && slotTime < b.endTime;
-          });
+      SLOT_STARTS.forEach(slot => {
+        html += `<div class="grid grid-cols-7 border-b border-slate-100 text-xs min-h-[52px]">
+                   <div class="p-2 border-r border-slate-200 bg-slate-50 text-slate-500 font-semibold flex items-center justify-center text-[11px]">${slot}</div>`;
+        dates.forEach((date, i) => {
+          const border = i === 5 ? "" : "border-r border-slate-200";
+          const b = weekBookings.find(x => x.date === date && slot >= x.startTime && slot < x.endTime);
+          const past = isPastSlot(date, slot);
 
-          const slotCell = document.createElement('div');
-          slotCell.className = 'p-1 border-r border-slate-200 relative transition-all group';
-
-          if (booking) {
-            let colorClass = 'bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200';
-            if (booking.status === 'Menunggu Kelulusan') colorClass = 'bg-amber-100 text-amber-900 border-2 border-dashed border-amber-400';
-
-            slotCell.innerHTML = `
-              <div class="w-full h-full p-1.5 rounded-lg ${colorClass} border shadow-sm flex flex-col justify-between cursor-default">
-                <div>
-                  <div class="font-bold truncate text-[11px]">${booking.teacherName}</div>
-                  <div class="text-[10px] opacity-90 truncate">${booking.className}</div>
+          if (b) {
+            const isStart = slot === b.startTime;
+            const dimmed = filter !== "ALL" && !isBlock(b) && b.subject !== filter;
+            let color = "bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200";
+            if (isBlock(b)) color = "bg-slate-700 text-white border border-slate-800";
+            else if (b.status === "Menunggu Kelulusan") color = "bg-amber-100 text-amber-900 border-2 border-dashed border-amber-400 hover:bg-amber-200";
+            const label = isBlock(b) ? `🔒 ${esc(b.notes || "Dikunci")}` : esc(b.teacherName);
+            const sub = isBlock(b) ? "" : `${esc(b.className)} • ${esc(subjectLabel(b.subject))}`;
+            html += `<div class="p-1 ${border}">
+                <div onclick="openDetailModal('${esc(b.id)}')" title="${esc(b.teacherName)} (${esc(b.startTime)}–${esc(b.endTime)})"
+                     class="w-full h-full p-1.5 rounded-lg ${color} ${dimmed ? "opacity-30" : ""} cursor-pointer flex flex-col justify-center">
+                  ${isStart
+                    ? `<div class="font-bold truncate text-[11px]">${label}</div><div class="text-[10px] opacity-90 truncate">${sub}</div>`
+                    : `<div class="text-[10px] opacity-60 truncate">↳ ${label}</div>`}
                 </div>
-              </div>
-            `;
+              </div>`;
+          } else if (past) {
+            html += `<div class="p-1 ${border} slot-past"></div>`;
           } else {
-            slotCell.className += ' hover:bg-sky-50/80 cursor-pointer flex items-center justify-center';
-            slotCell.onclick = () => openBookingModal(day, slotDate, slotTime);
-            slotCell.innerHTML = `<span class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 font-medium">+ Tempah</span>`;
+            html += `<div class="p-1 ${border} group hover:bg-sky-50/80 cursor-pointer flex items-center justify-center" onclick="openBookingModal('${date}','${slot}')">
+                <span class="text-[10px] text-sky-600 opacity-0 group-hover:opacity-100 font-semibold">+ Tempah</span>
+              </div>`;
           }
-
-          rowEl.appendChild(slotCell);
         });
-        timetableGrid.appendChild(rowEl);
+        html += `</div>`;
       });
+      document.getElementById("timetableGrid").innerHTML = html;
     }
 
+    /* =====================================================================
+       SENARAI TEMPAHAN
+       ===================================================================== */
+    let currentFiltered = [];
     function renderBookingList() { applyListFilters(); }
 
     function applyListFilters() {
-      const query = document.getElementById('searchInput').value.toLowerCase();
-      const isAdmin = appState.user.role === 'Admin ICT';
-      let filtered = appState.bookings.filter(b => {
-        return b.teacherName.toLowerCase().includes(query) || b.subject.toLowerCase().includes(query) || b.className.toLowerCase().includes(query);
-      });
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const statusF = document.getElementById("statusFilter").value;
+      const monthF = document.getElementById("monthFilter").value;
 
-      // Susun ikut yang terbaharu
-      filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+      currentFiltered = appState.bookings.filter(b => {
+        if (q) {
+          const hay = [b.teacherName, b.subject, subjectLabel(b.subject), b.className, b.date, b.day, b.notes].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (statusF === "DIKUNCI") { if (!isBlock(b)) return false; }
+        else if (statusF !== "ALL" && (b.status !== statusF || isBlock(b))) return false;
+        if (monthF && !b.date.startsWith(monthF)) return false;
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date) || a.startTime.localeCompare(b.startTime));
 
-      const tbody = document.getElementById('bookingTableBody');
-      tbody.innerHTML = '';
+      document.getElementById("listCount").textContent = `${currentFiltered.length} rekod`;
+      const tbody = document.getElementById("bookingTableBody");
 
-      if (filtered.length === 0) {
+      if (currentFiltered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Tiada rekod tempahan ditemui.</td></tr>`;
         return;
       }
 
-      filtered.forEach(b => {
-        let statusBadge = `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Diluluskan</span>`;
-        if (b.status === 'Menunggu Kelulusan') statusBadge = `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Menunggu</span>`;
-        else if (b.status === 'Dibatalkan') statusBadge = `<span class="bg-red-100 text-red-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Dibatalkan</span>`;
-
-        tbody.innerHTML += `
-          <tr class="hover:bg-slate-50 transition-all">
-            <td class="p-3.5 font-semibold text-slate-800">${b.date} <span class="text-xs text-slate-400 font-normal">(${b.day})</span></td>
-            <td class="p-3.5 font-medium text-slate-700">${b.startTime} - ${b.endTime}</td>
-            <td class="p-3.5 font-bold text-slate-900">${b.teacherName}</td>
-            <td class="p-3.5">${b.className} <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[11px] ml-1">${b.subject}</span></td>
-            <td class="p-3.5">${b.studentCount} Murid</td>
-            <td class="p-3.5">${statusBadge}</td>
-            <td class="p-3.5 no-print text-right space-x-1">
-              ${isAdmin && b.status !== 'Dibatalkan' ? `
-                <button onclick="cancelBooking('${b.id}')" class="p-1.5 hover:bg-red-100 text-red-600 rounded-lg" title="Batalkan"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-              ` : ''}
+      tbody.innerHTML = currentFiltered.map(b => {
+        const block = isBlock(b);
+        const canAct = appState.isAdmin && b.status !== "Dibatalkan";
+        return `
+          <tr class="hover:bg-slate-50 transition-all ${b.status === "Dibatalkan" ? "opacity-60" : ""}">
+            <td class="p-3.5 font-semibold text-slate-800 whitespace-nowrap">${fmtDate(b.date)} <span class="block text-xs text-slate-400 font-normal">${esc(b.day || dayNameOf(b.date))}</span></td>
+            <td class="p-3.5 font-medium text-slate-700 whitespace-nowrap">${esc(b.startTime)} - ${esc(b.endTime)}</td>
+            <td class="p-3.5 font-bold text-slate-900">${block ? "🔒 " + esc(b.notes || "Dikunci Admin") : esc(b.teacherName)}
+              ${appState.isAdmin && b.phone ? `<span class="block text-[11px] font-normal text-slate-500">${esc(b.phone)}</span>` : ""}</td>
+            <td class="p-3.5">${block ? "-" : `${esc(b.className)} <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[11px] ml-1 whitespace-nowrap">${esc(subjectLabel(b.subject))}</span>`}</td>
+            <td class="p-3.5 whitespace-nowrap">${block ? "-" : b.studentCount + " Murid"}</td>
+            <td class="p-3.5">${statusBadge(b)}</td>
+            <td class="p-3.5 no-print text-right whitespace-nowrap">
+              <button onclick="openDetailModal('${esc(b.id)}')" class="p-1.5 hover:bg-slate-100 text-slate-600 rounded-lg" title="Butiran"><i data-lucide="eye" class="w-4 h-4"></i></button>
+              ${canAct && b.status === "Menunggu Kelulusan" ? `<button onclick="changeStatus('${esc(b.id)}','Diluluskan')" class="p-1.5 hover:bg-emerald-100 text-emerald-600 rounded-lg" title="Luluskan"><i data-lucide="check" class="w-4 h-4"></i></button>` : ""}
+              ${canAct ? `<button onclick="changeStatus('${esc(b.id)}','Dibatalkan')" class="p-1.5 hover:bg-red-100 text-red-600 rounded-lg" title="${block ? "Buka kunci" : "Batalkan"}"><i data-lucide="${block ? "unlock" : "trash-2"}" class="w-4 h-4"></i></button>` : ""}
             </td>
-          </tr>
-        `;
-      });
-      lucide.createIcons();
+          </tr>`;
+      }).join("");
     }
 
+    /* =====================================================================
+       BORANG TEMPAHAN
+       ===================================================================== */
     function populateTimeOptions() {
-      const startSelect = document.getElementById('inputStartTime');
-      const endSelect = document.getElementById('inputEndTime');
-      TIME_SLOTS.forEach(time => {
-        startSelect.innerHTML += `<option value="${time}">${time}</option>`;
-        endSelect.innerHTML += `<option value="${time}">${time}</option>`;
-      });
-      startSelect.value = "08:00";
-      endSelect.value = "09:00";
+      const startOpts = SLOT_STARTS.map(t => `<option value="${t}">${t}</option>`).join("");
+      const endOpts = TIME_SLOTS.slice(1).map(t => `<option value="${t}">${t}</option>`).join("");
+      document.getElementById("inputStartTime").innerHTML = startOpts;
+      document.getElementById("inputEndTime").innerHTML = endOpts;
+      document.getElementById("blockStart").innerHTML = startOpts;
+      document.getElementById("blockEnd").innerHTML = endOpts;
+      document.getElementById("blockStart").value = "08:00";
+      document.getElementById("blockEnd").value = "10:00";
     }
 
-    function openBookingModal(day = 'Isnin', dateStr = null, startTime = '08:00') {
-      document.getElementById('bookingForm').reset();
-      document.getElementById('bookingId').value = '';
-      const todayStr = dateStr || new Date().toISOString().split('T')[0];
-      document.getElementById('inputTeacherName').value = '';
-      document.getElementById('inputDate').value = todayStr;
-      document.getElementById('inputDay').value = day;
-      document.getElementById('inputStartTime').value = startTime;
-      const startIdx = TIME_SLOTS.indexOf(startTime);
-      if (startIdx !== -1 && startIdx + 2 < TIME_SLOTS.length) {
-        document.getElementById('inputEndTime').value = TIME_SLOTS[startIdx + 2];
+    function nextBookableDate() {
+      const d = new Date();
+      // Jika hari Ahad atau waktu makmal hari ini sudah tamat, pilih hari bekerja seterusnya
+      if (d.getDay() === 0 || toMin(nowHHMM()) >= toMin("16:30")) d.setDate(d.getDate() + 1);
+      if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+      return toYMD(d);
+    }
+
+    function openBookingModal(dateStr = null, startTime = null) {
+      if (!navigator.onLine) { showToast("Tiada sambungan internet. Tempahan tidak dapat dibuat buat masa ini.", "warning"); return; }
+      const form = document.getElementById("bookingForm");
+      form.reset();
+      const date = dateStr || nextBookableDate();
+      const dateInput = document.getElementById("inputDate");
+      dateInput.min = todayYMD();
+      dateInput.value = date;
+      updateDayFromDate(date);
+
+      let start = startTime || "08:00";
+      if (!startTime && date === todayYMD()) {
+        const next = SLOT_STARTS.find(s => !isPastSlot(date, s));
+        if (next) start = next;
       }
-      document.getElementById('bookingModal').classList.remove('hidden');
+      document.getElementById("inputStartTime").value = start;
+      setDefaultEnd(start);
+
+      // Isi semula nama & telefon yang pernah digunakan di peranti ini
+      try {
+        const p = JSON.parse(store.get(PROFILE_KEY) || "{}");
+        if (p.name) document.getElementById("inputTeacherName").value = p.name;
+        if (p.phone) document.getElementById("inputPhone").value = p.phone;
+      } catch (e) {}
+
+      openModal("bookingModal");
+      setTimeout(() => {
+        const nameInput = document.getElementById("inputTeacherName");
+        (nameInput.value ? document.getElementById("inputClass") : nameInput).focus();
+      }, 50);
     }
 
-    function closeBookingModal() { document.getElementById('bookingModal').classList.add('hidden'); }
+    function setDefaultEnd(start) {
+      const idx = TIME_SLOTS.indexOf(start);
+      const endIdx = Math.min(idx + 2, TIME_SLOTS.length - 1); // lalai 1 jam
+      document.getElementById("inputEndTime").value = TIME_SLOTS[endIdx];
+    }
+    function onStartTimeChange() {
+      const start = document.getElementById("inputStartTime").value;
+      const end = document.getElementById("inputEndTime").value;
+      if (end <= start) setDefaultEnd(start);
+    }
 
     function updateDayFromDate(dateVal) {
-      if (!dateVal) return;
-      const dayNames = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
-      document.getElementById('inputDay').value = dayNames[new Date(dateVal).getDay()] || "Isnin";
+      const warn = document.getElementById("dateWarning");
+      if (!dateVal) { document.getElementById("inputDay").value = ""; warn.classList.add("hidden"); return; }
+      const day = dayNameOf(dateVal);
+      document.getElementById("inputDay").value = day;
+      let msg = "";
+      if (day === "Ahad") msg = "Makmal tidak beroperasi pada hari Ahad.";
+      else if (dateVal < todayYMD()) msg = "Tarikh ini telah berlalu.";
+      warn.textContent = msg;
+      warn.classList.toggle("hidden", !msg);
     }
 
-    function handleSaveBooking(e) {
+    async function handleSaveBooking(e) {
       e.preventDefault();
-      const teacherName = document.getElementById('inputTeacherName').value;
-      const date = document.getElementById('inputDate').value;
-      const day = document.getElementById('inputDay').value;
-      const startTime = document.getElementById('inputStartTime').value;
-      const endTime = document.getElementById('inputEndTime').value;
-      const className = document.getElementById('inputClass').value;
-      const subject = document.getElementById('inputSubject').value;
-      const studentCount = parseInt(document.getElementById('inputStudentCount').value);
+      const booking = {
+        teacherName: document.getElementById("inputTeacherName").value.trim(),
+        phone: document.getElementById("inputPhone").value.trim(),
+        date: document.getElementById("inputDate").value,
+        startTime: document.getElementById("inputStartTime").value,
+        endTime: document.getElementById("inputEndTime").value,
+        className: document.getElementById("inputClass").value.trim(),
+        subject: document.getElementById("inputSubject").value,
+        studentCount: parseInt(document.getElementById("inputStudentCount").value, 10),
+        notes: document.getElementById("inputNotes").value.trim()
+      };
 
-      if (startTime >= endTime) {
-        showToast('Masa mula mestilah lebih awal daripada masa tamat.', 'error');
-        return;
-      }
-
-      const conflict = appState.bookings.find(b => b.status !== 'Dibatalkan' && b.date === date && (startTime < b.endTime && endTime > b.startTime));
+      // Semakan awal di pelayar (pelayan akan menyemak semula)
+      if (booking.teacherName.length < 2) return showToast("Sila isi nama guru / pemohon.", "error");
+      if (!booking.date || booking.date < todayYMD()) return showToast("Sila pilih tarikh yang belum berlalu.", "error");
+      if (dayNameOf(booking.date) === "Ahad") return showToast("Makmal tidak beroperasi pada hari Ahad.", "error");
+      if (booking.startTime >= booking.endTime) return showToast("Masa mula mestilah lebih awal daripada masa tamat.", "error");
+      if (booking.date === todayYMD() && booking.endTime <= nowHHMM()) return showToast("Masa yang dipilih telah berlalu.", "error");
+      if (!(booking.studentCount >= 1 && booking.studentCount <= 60)) return showToast("Bilangan murid mestilah antara 1 hingga 60.", "error");
+      const conflict = appState.bookings.find(b => b.status !== "Dibatalkan" && b.date === booking.date &&
+        booking.startTime < b.endTime && booking.endTime > b.startTime);
       if (conflict) {
-        showToast(`Pertindihan Tempahan! Slot ini telah ditempah oleh ${conflict.teacherName}.`, 'error');
-        return;
+        return showToast(isBlock(conflict)
+          ? `Slot ini telah dikunci oleh Admin (${conflict.startTime}–${conflict.endTime}).`
+          : `Pertindihan! Slot ${conflict.startTime}–${conflict.endTime} telah ditempah oleh ${conflict.teacherName}.`, "error");
       }
 
-      const initialStatus = appState.user.role === 'Admin ICT' ? 'Diluluskan' : 'Menunggu Kelulusan';
-
-      appState.bookings.push({
-        id: `bk-${Date.now()}`,
-        teacherName,
-        date,
-        day,
-        startTime,
-        endTime,
-        className,
-        subject,
-        studentCount,
-        status: initialStatus
-      });
-
-      saveData(); // SIMPAN DATA!
-
-      showToast('Tempahan berjaya dihantar!', 'success');
-      closeBookingModal();
-      renderDashboard();
-      renderCalendar();
-      renderBookingList();
-      updateCharts();
-    }
-
-    function approveBooking(bookingId, isApproved) {
-      const idx = appState.bookings.findIndex(b => b.id === bookingId);
-      if (idx !== -1) {
-        appState.bookings[idx].status = isApproved ? 'Diluluskan' : 'Dibatalkan';
-        saveData(); // SIMPAN DATA!
-        showToast(`Tempahan ${isApproved ? 'diluluskan' : 'ditolak'}.`, 'info');
-        renderDashboard();
-        renderCalendar();
-        renderBookingList();
-      }
-    }
-
-    function cancelBooking(bookingId) {
-      confirmAction('Batalkan Tempahan', 'Adakah anda pasti ingin membatalkan tempahan ini?', () => {
-        const idx = appState.bookings.findIndex(b => b.id === bookingId);
-        if (idx !== -1) {
-          appState.bookings[idx].status = 'Dibatalkan';
-          saveData(); // SIMPAN DATA!
-          showToast('Tempahan dibatalkan.', 'info');
-          renderDashboard();
-          renderCalendar();
-          renderBookingList();
+      const btn = document.getElementById("saveBookingBtn");
+      setBtnLoading(btn, true, "Menghantar...");
+      try {
+        const r = await apiPost({ action: "create", booking, token: appState.token });
+        if (!r.ok) {
+          if (r.code === "CONFLICT") loadData();
+          throw new Error(r.error || "Tempahan gagal dihantar.");
         }
-      });
+        appState.bookings.push(normalizeBooking(r.booking));
+        saveCache();
+        store.set(PROFILE_KEY, JSON.stringify({ name: booking.teacherName, phone: booking.phone }));
+        closeModal("bookingModal");
+        renderAll();
+        showToast(r.booking.status === "Diluluskan"
+          ? "Tempahan berjaya dan telah diluluskan!"
+          : "Tempahan berjaya dihantar dan sedang menunggu kelulusan Admin ICT.", "success", 5000);
+      } catch (err) {
+        showToast(err.message === "Failed to fetch" ? "Tiada sambungan ke pelayan. Sila cuba lagi." : err.message, "error", 6000);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    /* =====================================================================
+       BUTIRAN & TINDAKAN ADMIN
+       ===================================================================== */
+    function openDetailModal(id) {
+      const b = appState.bookings.find(x => x.id === id);
+      if (!b) return;
+      const block = isBlock(b);
+      const row = (label, value) => value ? `
+        <div class="flex justify-between gap-4 py-2 border-b border-slate-100 last:border-0">
+          <span class="text-slate-500 text-xs">${label}</span>
+          <span class="font-semibold text-slate-800 text-xs text-right">${value}</span>
+        </div>` : "";
+      document.getElementById("detailContent").innerHTML = `
+        <div class="mb-3">${statusBadge(b)}</div>
+        ${row("Tarikh", `${esc(b.day || dayNameOf(b.date))}, ${fmtDate(b.date)}`)}
+        ${row("Masa", `${esc(b.startTime)} – ${esc(b.endTime)} (${slotCount(b.startTime, b.endTime) / 2} jam)`)}
+        ${block ? row("Sebab", esc(b.notes || "Dikunci Admin")) : `
+          ${row("Guru / Pemohon", esc(b.teacherName))}
+          ${appState.isAdmin ? row("No. Telefon", b.phone ? `<a class="text-sky-600 hover:underline" href="tel:${esc(b.phone)}">${esc(b.phone)}</a>` : "-") : ""}
+          ${row("Kelas / Kumpulan", esc(b.className))}
+          ${row("Subjek / Tujuan", esc(subjectLabel(b.subject)))}
+          ${row("Bilangan Murid", b.studentCount + " orang")}
+          ${row("Catatan", esc(b.notes))}`}
+        ${!appState.isAdmin && !block && b.status !== "Dibatalkan"
+          ? `<p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2 mt-3">Untuk membatalkan atau meminda tempahan ini, sila hubungi Admin ICT.</p>` : ""}`;
+
+      const actions = [];
+      if (appState.isAdmin && b.status === "Menunggu Kelulusan")
+        actions.push(`<button onclick="changeStatus('${esc(b.id)}','Diluluskan')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">Luluskan</button>`);
+      if (appState.isAdmin && b.status !== "Dibatalkan")
+        actions.push(`<button onclick="changeStatus('${esc(b.id)}','Dibatalkan')" class="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl">${block ? "Buka Kunci" : b.status === "Menunggu Kelulusan" ? "Tolak" : "Batalkan"}</button>`);
+      actions.push(`<button onclick="closeModal('detailModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">Tutup</button>`);
+      document.getElementById("detailActions").innerHTML = actions.join("");
+      openModal("detailModal");
+    }
+
+    function changeStatus(id, status) {
+      const b = appState.bookings.find(x => x.id === id);
+      if (!b) return;
+      if (status === "Dibatalkan") {
+        const block = isBlock(b);
+        const title = block ? "Buka Kunci Slot" : b.status === "Menunggu Kelulusan" ? "Tolak Tempahan" : "Batalkan Tempahan";
+        const msg = block
+          ? `Buka kunci slot ${b.startTime}–${b.endTime} pada ${fmtDate(b.date)}?`
+          : `${title} oleh ${b.teacherName} pada ${fmtDate(b.date)} (${b.startTime}–${b.endTime})? Tindakan ini tidak boleh dibatalkan.`;
+        confirmAction(title, msg, () => sendStatus(id, status));
+      } else {
+        sendStatus(id, status);
+      }
+    }
+
+    async function sendStatus(id, status) {
+      try {
+        const r = await apiPost({ action: "updateStatus", token: appState.token, id, status });
+        if (!r.ok) { handleAuthError(r); throw new Error(r.error || "Tindakan gagal."); }
+        const b = appState.bookings.find(x => x.id === id);
+        if (b) b.status = status;
+        saveCache();
+        closeModal("detailModal");
+        renderAll();
+        showToast(status === "Diluluskan" ? "Tempahan diluluskan." : "Tempahan dibatalkan.", status === "Diluluskan" ? "success" : "info");
+      } catch (err) {
+        showToast(err.message === "Failed to fetch" ? "Tiada sambungan ke pelayan." : err.message, "error");
+      }
+    }
+
+    /* ---------- Kunci tarikh ---------- */
+    function openBlockModal() {
+      const d = document.getElementById("blockDate");
+      d.min = todayYMD();
+      d.value = nextBookableDate();
+      document.getElementById("blockFullDay").checked = true;
+      document.getElementById("blockReason").value = "";
+      toggleBlockTimes();
+      openModal("blockModal");
+    }
+    function toggleBlockTimes() {
+      document.getElementById("blockTimes").classList.toggle("hidden", document.getElementById("blockFullDay").checked);
+    }
+    async function handleBlock(e) {
+      e.preventDefault();
+      const date = document.getElementById("blockDate").value;
+      const fullDay = document.getElementById("blockFullDay").checked;
+      const startTime = fullDay ? "07:00" : document.getElementById("blockStart").value;
+      const endTime = fullDay ? "17:00" : document.getElementById("blockEnd").value;
+      const reason = document.getElementById("blockReason").value.trim();
+      if (!date) return showToast("Sila pilih tarikh.", "error");
+      if (dayNameOf(date) === "Ahad") return showToast("Hari Ahad tidak perlu dikunci.", "error");
+      if (startTime >= endTime) return showToast("Masa mula mestilah lebih awal daripada masa tamat.", "error");
+
+      const btn = document.getElementById("blockBtn");
+      setBtnLoading(btn, true, "Mengunci...");
+      try {
+        const r = await apiPost({ action: "block", token: appState.token, date, startTime, endTime, reason });
+        if (!r.ok) { handleAuthError(r); throw new Error(r.error || "Gagal mengunci slot."); }
+        appState.bookings.push(normalizeBooking(r.booking));
+        saveCache();
+        closeModal("blockModal");
+        renderAll();
+        showToast(fullDay ? `Seluruh hari ${fmtDate(date)} telah dikunci.` : `Slot ${startTime}–${endTime} pada ${fmtDate(date)} telah dikunci.`, "success");
+      } catch (err) {
+        showToast(err.message === "Failed to fetch" ? "Tiada sambungan ke pelayan." : err.message, "error", 7000);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    /* =====================================================================
+       MODAL, TOAST, JAM
+       ===================================================================== */
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); lucide.createIcons(); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function confirmAction(title, message, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      document.getElementById("confirmBtnYes").onclick = () => { closeModal("confirmModal"); onConfirm(); };
+      openModal("confirmModal");
+    }
+
+    function showToast(message, type = "info", duration = 3500) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const bg = { success: "bg-emerald-600", error: "bg-red-600", warning: "bg-amber-500" }[type] || "bg-slate-800";
+      toast.className = `${bg} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg max-w-sm transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.remove("translate-y-2", "opacity-0"), 10);
+      setTimeout(() => { toast.classList.add("opacity-0"); setTimeout(() => toast.remove(), 300); }, duration);
     }
 
     function startDigitalClock() {
-      setInterval(() => {
+      const tick = () => {
         const now = new Date();
-        document.getElementById('digitalClock').innerText = now.toLocaleTimeString('ms-MY');
-        document.getElementById('digitalDate').innerText = now.toLocaleDateString('ms-MY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-      }, 1000);
-    }
-
-    // PEMBETULAN: Fungsi tarikh (Timezone Malaysia selamat)
-    function getDatesOfWeek(weekOffset = 0) {
-      const now = new Date();
-      const day = now.getDay();
-      const diff = now.getDate() - day + (day === 0 ? -6 : 1) + (weekOffset * 7);
-      const dates = [];
-      for (let i = 0; i < 6; i++) {
-        const targetDate = new Date(now.getFullYear(), now.getMonth(), diff + i);
-        const y = targetDate.getFullYear();
-        const m = String(targetDate.getMonth() + 1).padStart(2, '0');
-        const d = String(targetDate.getDate()).padStart(2, '0');
-        dates.push(`${y}-${m}-${d}`);
-      }
-      return dates;
-    }
-
-    function getDayCode(dayName) {
-      const map = { 'Isnin': 'Mon', 'Selasa': 'Tue', 'Rabu': 'Wed', 'Khamis': 'Thu', 'Jumaat': 'Fri', 'Sabtu': 'Sat' };
-      return map[dayName] || 'Mon';
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      let bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-red-600' : 'bg-slate-800';
-      toast.className = `${bg} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center space-x-2 transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
-      setTimeout(() => { toast.classList.add('opacity-0'); setTimeout(() => toast.remove(), 300); }, 3500);
-    }
-
-    function confirmAction(title, message, onConfirm) {
-      document.getElementById('confirmTitle').innerText = title;
-      document.getElementById('confirmMessage').innerText = message;
-      document.getElementById('confirmModal').classList.remove('hidden');
-      document.getElementById('confirmBtnYes').onclick = () => {
-        document.getElementById('confirmModal').classList.add('hidden');
-        onConfirm();
+        document.getElementById("digitalClock").textContent = now.toLocaleTimeString("ms-MY");
+        document.getElementById("digitalDate").textContent = now.toLocaleDateString("ms-MY", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
       };
+      tick();
+      setInterval(tick, 1000);
     }
 
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
+    function updateOnlineStatus() {
+      document.getElementById("offlineBanner").classList.toggle("hidden", navigator.onLine);
     }
 
-    function printBookingList() { window.print(); }
-
-    let chartSubjectInst = null, chartDayInst = null;
-    function initCharts() {
-      const ctxSubject = document.getElementById('chartSubject').getContext('2d');
-      chartSubjectInst = new Chart(ctxSubject, {
-        type: 'doughnut',
-        data: { labels: ['Sains', 'Matematik', 'Lain-lain'], datasets: [{ data: [1, 1, 1], backgroundColor: ['#10b981', '#0284c7', '#f59e0b'] }] },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-      const ctxDay = document.getElementById('chartDay').getContext('2d');
-      chartDayInst = new Chart(ctxDay, {
-        type: 'bar',
-        data: { labels: DAYS, datasets: [{ label: 'Tempahan', data: [0, 0, 0, 0, 0, 0], backgroundColor: '#0284c7' }] },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
+    /* =====================================================================
+       CETAK & EKSPORT
+       ===================================================================== */
+    function printBookingList() {
+      const statusF = document.getElementById("statusFilter");
+      const monthF = document.getElementById("monthFilter").value;
+      const parts = [`Dicetak pada ${new Date().toLocaleString("ms-MY")}`, `Status: ${statusF.options[statusF.selectedIndex].text}`];
+      if (monthF) parts.push(`Bulan: ${parseYMD(monthF + "-01").toLocaleDateString("ms-MY", { month: "long", year: "numeric" })}`);
+      parts.push(`${currentFiltered.length} rekod`);
+      document.getElementById("printMeta").textContent = parts.join(" • ");
+      window.print();
     }
 
-    function updateCharts() {
-      if (chartSubjectInst) chartSubjectInst.update();
-      if (chartDayInst) chartDayInst.update();
-    }
-
-    function blockDatePrompt() {
-      const date = prompt("Masukkan tarikh untuk dikunci (Format: YYYY-MM-DD):", new Date().toISOString().split('T')[0]);
-      if (!date) return;
-      const dayNames = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
-      const day = dayNames[new Date(date).getDay()];
-      if(day === "Ahad") {
-        showToast("Tarikh Ahad tidak perlu dikunci.", "error");
-        return;
-      }
-      const isFullDay = confirm("Klik 'OK' untuk kunci SEPENUH HARI.\nKlik 'Cancel' untuk kunci MASA TERTENTU sahaja.");
-      let startTime = '07:00';
-      let endTime = '17:00';
-      let msg = `Seluruh slot pada ${date} berjaya dikunci.`;
-      if (!isFullDay) {
-        startTime = prompt("Masukkan masa mula (Contoh: 08:00):", "08:00");
-        endTime = prompt("Masukkan masa tamat (Contoh: 10:30):", "10:30");
-        if(!startTime || !endTime) return;
-        msg = `Slot ${startTime}-${endTime} pada ${date} berjaya dikunci.`;
-      }
-      appState.bookings.push({
-        id: `bk-${Date.now()}`,
-        teacherName: 'DIKUNCI (ADMIN)',
-        date,
-        day,
-        startTime,
-        endTime,
-        className: '-',
-        subject: 'Lain-lain',
-        studentCount: 0,
-        status: 'Diluluskan'
-      });
-      saveData(); // SIMPAN DATA!
-      showToast(msg, 'success');
-      renderDashboard();
-      renderCalendar();
-      renderBookingList();
-    }
-
-    function exitAdmin() {
-      appState.user.role = 'Guru';
-      document.getElementById('adminBlockBtn').classList.add('hidden');
-      document.getElementById('adminBlockBtn').classList.remove('flex');
-      document.getElementById('adminLogoutBtn').classList.add('hidden');
-      document.getElementById('versionTrigger').classList.remove('hidden');
-      const badge = document.getElementById('roleBadge');
-      badge.className = "bg-sky-100 text-sky-800 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider";
-      badge.innerText = "AKSES TERBUKA";
-      showToast("Log keluar berjaya. Kembali ke paparan umum.", "info");
-      renderDashboard();
-      renderBookingList();
-      renderCalendar();
-    }
-
-    /* ==========================================================================
-       EKSPORT REKOD KE EXCEL / CSV
-       ========================================================================== */
     function exportToExcel() {
-      if (!appState.bookings || appState.bookings.length === 0) {
-        if (typeof showToast === 'function') {
-          showToast("Tiada rekod tempahan untuk dieksport!", "warning");
-        } else {
-          alert("Tiada rekod tempahan untuk dieksport!");
-        }
-        return;
-      }
-
-      let csvContent = "\uFEFF"; 
-      csvContent += "Tarikh,Hari,Masa Mula,Masa Tamat,Nama Guru,No Telefon,Kelas,Subjek,Bil Murid,Status,Catatan\n";
-
-      appState.bookings.forEach(b => {
-        let row = [
-          `"${b.date || ''}"`,
-          `"${b.day || ''}"`,
-          `"${b.startTime || ''}"`,
-          `"${b.endTime || ''}"`,
-          `"${(b.teacherName || '').replace(/"/g, '""')}"`,
-          `"${b.phone || ''}"`,
-          `"${(b.className || '').replace(/"/g, '""')}"`,
-          `"${b.subject || ''}"`,
-          `"${b.studentCount || ''}"`,
-          `"${b.status || ''}"`,
-          `"${(b.notes || '').replace(/"/g, '""')}"`
-        ].join(",");
-        csvContent += row + "\n";
+      const rows = currentFiltered.length ? currentFiltered : [];
+      if (rows.length === 0) return showToast("Tiada rekod untuk dieksport.", "warning");
+      const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const headers = ["Tarikh", "Hari", "Masa Mula", "Masa Tamat", "Nama Guru"]
+        .concat(appState.isAdmin ? ["No Telefon"] : [])
+        .concat(["Kelas", "Subjek", "Bil Murid", "Status", "Catatan"]);
+      let csv = "\uFEFF" + headers.join(",") + "\n";
+      rows.forEach(b => {
+        const cols = [b.date, b.day || dayNameOf(b.date), b.startTime, b.endTime, b.teacherName]
+          .concat(appState.isAdmin ? [b.phone ? `'${b.phone}` : ""] : [])
+          .concat([b.className, isBlock(b) ? "Dikunci Admin" : subjectLabel(b.subject), b.studentCount, b.status, b.notes]);
+        csv += cols.map(q).join(",") + "\n";
       });
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      const today = new Date().toISOString().split('T')[0];
-      
-      link.setAttribute("href", url);
-      link.setAttribute("download", `Rekod_Tempahan_Makmal_${today}.csv`);
+      link.href = url;
+      link.download = `Rekod_Tempahan_Makmal_${todayYMD()}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-
-      if (typeof showToast === 'function') {
-        showToast("Fail Excel berjaya dimuat turun!", "success");
-      }
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`${rows.length} rekod berjaya dieksport.`, "success");
     }
+
+    /* =====================================================================
+       LAPORAN & GRAF
+       ===================================================================== */
+    let chartSubjectInst = null, chartDayInst = null;
+
+    function initCharts() {
+      if (typeof Chart === "undefined") return;
+      chartSubjectInst = new Chart(document.getElementById("chartSubject"), {
+        type: "doughnut",
+        data: { labels: SUBJECTS.map(subjectLabel), datasets: [{ data: SUBJECTS.map(() => 0), backgroundColor: SUBJECTS.map(s => SUBJECT_COLORS[s]), borderWidth: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
+      });
+      chartDayInst = new Chart(document.getElementById("chartDay"), {
+        type: "bar",
+        data: { labels: DAYS, datasets: [{ label: "Bilangan Tempahan", data: DAYS.map(() => 0), backgroundColor: "#0284c7", borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+    }
+
+    function updateReportPeriodOptions() {
+      const sel = document.getElementById("reportPeriod");
+      const current = sel.value;
+      const months = [...new Set(appState.bookings.map(b => b.date.slice(0, 7)).filter(Boolean))].sort().reverse();
+      sel.innerHTML = `<option value="ALL">Semua Tempoh</option>` + months.map(m =>
+        `<option value="${m}">${parseYMD(m + "-01").toLocaleDateString("ms-MY", { month: "long", year: "numeric" })}</option>`).join("");
+      sel.value = months.includes(current) ? current : "ALL";
+    }
+
+    function updateCharts() {
+      updateReportPeriodOptions();
+      const period = document.getElementById("reportPeriod").value;
+      const data = appState.bookings.filter(b => b.status === "Diluluskan" && !isBlock(b) && (period === "ALL" || b.date.startsWith(period)));
+
+      document.getElementById("repSessions").textContent = data.length;
+      document.getElementById("repHours").textContent = data.reduce((s, b) => s + slotCount(b.startTime, b.endTime) / 2, 0);
+      document.getElementById("repStudents").textContent = data.reduce((s, b) => s + (b.studentCount || 0), 0);
+
+      if (chartSubjectInst) {
+        chartSubjectInst.data.datasets[0].data = SUBJECTS.map(s => data.filter(b => b.subject === s).length);
+        chartSubjectInst.update();
+      }
+      if (chartDayInst) {
+        chartDayInst.data.datasets[0].data = DAYS.map(d => data.filter(b => (b.day || dayNameOf(b.date)) === d).length);
+        chartDayInst.update();
+      }
+
+      const byTeacher = {};
+      data.forEach(b => {
+        const key = b.teacherName.trim();
+        byTeacher[key] = byTeacher[key] || { sessions: 0, hours: 0 };
+        byTeacher[key].sessions++;
+        byTeacher[key].hours += slotCount(b.startTime, b.endTime) / 2;
+      });
+      const top = Object.entries(byTeacher).sort((a, b) => b[1].sessions - a[1].sessions).slice(0, 5);
+      document.getElementById("topTeachers").innerHTML = top.length === 0
+        ? `<div class="text-center py-6 text-slate-400">Tiada data bagi tempoh ini.</div>`
+        : `<table class="w-full text-left"><thead class="text-slate-500 border-b border-slate-200"><tr><th class="py-2">#</th><th class="py-2">Guru</th><th class="py-2 text-right">Sesi</th><th class="py-2 text-right">Jam</th></tr></thead><tbody>` +
+          top.map(([name, v], i) => `<tr class="border-b border-slate-100"><td class="py-2 text-slate-400">${i + 1}</td><td class="py-2 font-semibold text-slate-800">${esc(name)}</td><td class="py-2 text-right">${v.sessions}</td><td class="py-2 text-right">${v.hours}</td></tr>`).join("") +
+          `</tbody></table>`;
+    }
+
+    /* =====================================================================
+       PERMULAAN
+       ===================================================================== */
+    window.addEventListener("load", () => {
+      startDigitalClock();
+      populateTimeOptions();
+      initCharts();
+
+      // Papar data terakhir dari peranti dahulu supaya tidak kosong
+      try {
+        const cached = JSON.parse(store.get(CACHE_KEY) || "[]");
+        appState.bookings = cached.map(normalizeBooking);
+      } catch (e) {}
+
+      appState.token = store.get(TOKEN_KEY, "sessionStorage") || "";
+      if (appState.token) setAdminUI(true); else renderAll();
+
+      updateOnlineStatus();
+      loadData();
+
+      // Muat semula automatik setiap 60 saat & apabila tab dibuka semula
+      setInterval(() => { if (document.visibilityState === "visible" && navigator.onLine) loadData(); }, 60000);
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") loadData(); });
+      window.addEventListener("online", () => { updateOnlineStatus(); loadData(); });
+      window.addEventListener("offline", updateOnlineStatus);
+
+      // Tutup modal dengan Esc atau klik di luar kotak
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") document.querySelectorAll(".modal").forEach(m => m.classList.add("hidden"));
+      });
+      document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.add("hidden"); }));
+    });
   </script>
 </body>
 </html>
